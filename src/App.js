@@ -30,20 +30,33 @@ function App() {
 
     const { source, destination } = result;
     
-    if (source.droppableId === destination.droppableId) return;
+    // If dropped in the same position, do nothing
+    if (source.droppableId === destination.droppableId && source.index === destination.index) {
+      return;
+    }
 
     const newTodos = [...todos];
-    const [movedTodo] = newTodos.splice(source.index, 1);
     
+    // Find the item being dragged
+    const sourceTodos = source.droppableId === 'active' 
+      ? newTodos.filter(todo => !todo.completed)
+      : newTodos.filter(todo => todo.completed);
+    
+    const [movedTodo] = sourceTodos.splice(source.index, 1);
+    
+    // Update the completion status based on destination
     if (destination.droppableId === 'completed') {
       movedTodo.completed = true;
-      toast.success('Task completed! 🎉');
+      toast.success('Task completed!  ');
     } else if (destination.droppableId === 'active') {
       movedTodo.completed = false;
       toast.success('Task moved back to active!');
     }
     
-    newTodos.splice(destination.index, 0, movedTodo);
+    // Remove the old item and add the updated one
+    const todoIndex = newTodos.findIndex(todo => todo.id === movedTodo.id);
+    newTodos.splice(todoIndex, 1, movedTodo);
+    
     setTodos(newTodos);
   };
 
